@@ -21,9 +21,9 @@
 - `connections/actors.edn` — actor／他リポジトリごとの read-only 接続契約
 - `adapters/read_only.cljk` — 公開済み query だけを実行する consumer adapter
 - `queries/examples.edn` — 検証済みの公開 query（依存グラフの再帰的な遡行を含む）
-- `adapters/sparql.cljk` / `adapters/sql.cljk` — catalog の読み取り専用表示（SPARQL-subset・SQL-subset）
-- `bin/query-display.cljk` — 表示ランナー（`nbb bin/query-display.cljk (sparql|sql) <query>`）
-- `test/display_contract.cljk` — 表示の契約テスト（`nbb test/display_contract.cljk`）
+- `adapters/sparql.cljc` / `adapters/sql.cljc` — catalog の読み取り専用表示（SPARQL-subset・SQL-subset）
+- `bin/query-display.cljc` — 表示ランナー（`nbb bin/query-display.cljc (sparql|sql) <query>`）
+- `test/display_contract.cljc` — 表示の契約テスト（`nbb test/display_contract.cljc`）
 
 ## 表示（読み取り専用、catalog のみ）
 
@@ -32,8 +32,8 @@ SQL-subset で表示できます。corpus 層（95k 法令）は対象外です�
 に全文のダウンロードを要求してはなりません。
 
 ```sh
-nbb bin/query-display.cljk sparql 'SELECT ?id ?name WHERE { ?e <ls:id> ?id . ?e <ls:name> ?name . ?e <ls:jurisdiction> "JPN" }'
-nbb bin/query-display.cljk sql "SELECT id, name FROM sources WHERE jurisdiction = 'JPN'"
+nbb bin/query-display.cljc sparql 'SELECT ?id ?name WHERE { ?e <ls:id> ?id . ?e <ls:name> ?name . ?e <ls:jurisdiction> "JPN" }'
+nbb bin/query-display.cljc sql "SELECT id, name FROM sources WHERE jurisdiction = 'JPN'"
 ```
 
 どちらも単一の読み取りです。書き込み、`SERVICE`、`FROM`/`NAMED`、
@@ -41,7 +41,7 @@ nbb bin/query-display.cljk sql "SELECT id, name FROM sources WHERE jurisdiction 
 `OR`、`LIKE` は拒否されます。述語・表・列は公開済みの固定集合だけで、
 `LIMIT` は 1〜200（既定 100）。上限超過は黙って切らず拒否します。
 **これは完全な SPARQL/SQL ではありません**——応答に互換の主張はなく、
-契約は `test/display_contract.cljk` が決めます。
+契約は `test/display_contract.cljc` が決めます。
 
 ## corpus 層 — 全文の所在と依存グラフ（ADR-2608041800）
 

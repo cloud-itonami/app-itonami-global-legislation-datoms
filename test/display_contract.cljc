@@ -1,6 +1,6 @@
 #!/usr/bin/env nbb
 ;; Contract for the read-only display surfaces (adapters.sparql/adapters.sql).
-;; Run from the repository root:  nbb test/display_contract.cljk
+;; Run from the repository root:  nbb test/display_contract.cljc
 ;; Exit 0 = holds, 1 = violated, 2 = refused (catalog unreadable).
 ;;
 ;; Catalog only (data/datascript-tx.edn). The corpus (95k laws) is out of
@@ -36,6 +36,17 @@
       (check "sparql ASK true" (true? (:ask res))))
     (let [res (sparql/run (sparql/parse "ASK WHERE { ?e <ls:id> \"no-such-source\" }") entities)]
       (check "sparql ASK false" (false? (:ask res))))
+    (let [fixtures [{:legal-source/id "first" :legal-source/name "different"}
+                    {:legal-source/id "equal" :legal-source/name "equal"}
+                    {:legal-source/id "missing"}]
+          query (sparql/parse "SELECT ?v WHERE { ?e <ls:id> ?v . ?e <ls:name> ?v }")]
+      (check "sparql ASK with missing predicate is false"
+             (false? (:ask (sparql/run (sparql/parse "ASK { ?e <ls:name> ?name }")
+                                       [(last fixtures)]))))
+      (check "sparql repeated variable with differing values yields no rows"
+             (empty? (:rows (sparql/run query [(first fixtures)]))))
+      (check "sparql repeated variable with equal values yields one row"
+             (= [["equal"]] (:rows (sparql/run query fixtures)))))
     (let [res (sparql/run (sparql/parse "SELECT ?id WHERE { ?e <ls:id> ?id . ?e <ls:license-tier> \"tier/a\" } LIMIT 3") entities)]
       (check "sparql LIMIT honored" (= 3 (count (:rows res))))
       (check "sparql truncation flagged" (true? (:truncated res))))
@@ -49,6 +60,7 @@
                       "unknown-predicate" "SELECT ?id WHERE { ?e <ls:nope> ?id }"
                       "unbound-var" "SELECT ?missing WHERE { ?e <ls:id> ?id }"
                       "two-subjects" "SELECT ?id WHERE { ?e <ls:id> ?id . ?f <ls:name> ?id }"
+                      "subject-as-object" "ASK { ?e <ls:id> ?e }"
                       "nine-patterns" (str "SELECT ?id WHERE { "
                                            (apply str (repeat 9 "?e <ls:id> ?id . ")) "}")
                       "limit-201" "SELECT ?id WHERE { ?e <ls:id> ?id } LIMIT 201"
@@ -62,6 +74,17 @@
     (let [res (sql/run (sql/parse "SELECT id, name FROM sources WHERE jurisdiction = 'JPN'") entities)]
       (check "sql JPN sources return rows" (>= (count (:rows res)) 1))
       (check "sql cols echoed" (= ["id" "name"] (:cols res))))
+    (let [fixtures [{:legal-source/id "jp" :legal-source/name "Research and Development"
+                     :legal-source/jurisdiction "JPN"}
+                    {:legal-source/id "us" :legal-source/name "Research and Development"
+                     :legal-source/jurisdiction "USA"}
+                    {:legal-source/id "other" :legal-source/name "Research"
+                     :legal-source/jurisdiction "JPN"}]
+          query "SELECT id FROM sources WHERE name = 'Research and Development'"]
+      (check "sql quoted AND is part of the literal"
+             (= [["jp"] ["us"]] (:rows (sql/run (sql/parse query) fixtures))))
+      (check "sql unquoted AND conjoins both conditions"
+             (= [["jp"]] (:rows (sql/run (sql/parse (str query " AND jurisdiction = 'JPN'")) fixtures)))))
     (let [res (sql/run (sql/parse "SELECT * FROM jurisdictions LIMIT 2") entities)]
       (check "sql star expands" (= ["code" "name" "kind"] (:cols res)))
       (check "sql LIMIT honored" (= 2 (count (:rows res)))))

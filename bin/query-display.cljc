@@ -1,8 +1,8 @@
 #!/usr/bin/env nbb
 ;; Displays catalog rows through the bounded SPARQL-subset or SQL-subset.
 ;;
-;;   nbb bin/query-display.cljk sparql 'SELECT ?id ?name WHERE { ?e <ls:wave> "wave/w1" }'
-;;   nbb bin/query-display.cljk sql "SELECT id, name FROM sources WHERE jurisdiction = 'JPN'"
+;;   nbb bin/query-display.cljc sparql 'SELECT ?id ?name WHERE { ?e <ls:wave> "wave/w1" }'
+;;   nbb bin/query-display.cljc sql "SELECT id, name FROM sources WHERE jurisdiction = 'JPN'"
 ;;
 ;; Run from the repository root. Reads data/datascript-tx.edn only.
 ;; Prints a TSV table (header + rows), or true/false for ASK.
@@ -28,7 +28,7 @@
       query (string/join " " rest-args)]
   (when-not (contains? #{"sparql" "sql"} mode)
     (binding [*out* *err*]
-      (println "usage: nbb bin/query-display.cljk (sparql|sql) <query>"))
+      (println "usage: nbb bin/query-display.cljc (sparql|sql) <query>"))
     (set! (.-exitCode js/process) 1))
   (when (contains? #{"sparql" "sql"} mode)
     (when-let [entities (load-catalog)]

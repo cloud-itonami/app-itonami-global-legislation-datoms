@@ -83,7 +83,9 @@
                   (fail (str "unknown column for " view ": " c) query)))
             filters (if (nil? where)
                       []
-                      (let [parts (string/split where #"(?i)\s+AND\s+")]
+                      ;; Only a separator followed by balanced quotes is
+                      ;; outside a literal. Each part still has to match col = 'value'.
+                      (let [parts (string/split where #"(?i)\s+AND\s+(?=(?:[^']*'[^']*')*[^']*$)" -1)]
                         (mapv (fn [p]
                                 (let [cm (re-matches #"^\s*([A-Za-z_][\w-]*)\s*=\s*'([^']*)'\s*$" p)]
                                   (when-not cm

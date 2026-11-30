@@ -12,6 +12,8 @@
 ;; Predicates come from a fixed allowlist below; objects are variables or
 ;; double-quoted string constants matched against each value's printed form
 ;; (so "tier/a" matches :tier/a and "USA" matches "USA").
+;; Every predicate must be present. Repeated object variables require equal
+;; values, and use of the subject variable as an object is unsupported.
 ;;
 ;; Rejected: writes, SERVICE, FROM/NAMED, UNION, OPTIONAL, FILTER, MINUS,
 ;; GRAPH, BIND, VALUES, aggregates, property paths, subqueries, GROUP/HAVING,
@@ -98,6 +100,8 @@
     (when-not m (fail (str "not a ?s <p:attr> ?o|\"const\" pattern: " pat) query))
     (let [[_ subj prefix local obj] m
           attr (resolve-pred prefix local query)]
+      (when (= obj (str "?" subj))
+        (fail "the subject variable cannot appear as an object" query))
       {:subject subj
        :attr attr
        :bind (if (string/starts-with? obj "?") {:var (subs obj 1)} {:const (subs obj 1 (dec (count obj)))})})))
@@ -148,23 +152,28 @@
           {:kind :ask :patterns patterns}))
       :else (fail "only SELECT and ASK are supported" query))))
 
+(defn- bindings-for [patterns entity]
+  (reduce (fn [bindings {:keys [attr bind]}]
+            (let [value (get entity attr)
+                  {:keys [var const]} bind]
+              (cond
+                (not (contains? entity attr)) (reduced nil)
+                const (if (= (vstr value) const) bindings (reduced nil))
+                (contains? bindings var)
+                (if (= (get bindings var) value) bindings (reduced nil))
+                :else (assoc bindings var value))))
+          {}
+          patterns))
+
 (defn run
   "Runs a parsed query over a vector of entity maps."
   [{:keys [kind vars patterns limit]} entities]
-  (let [match? (fn [e]
-                 (every? (fn [{:keys [attr bind]}]
-                           (if-let [c (:const bind)]
-                             (= (vstr (get e attr)) c)
-                             true))
-                         patterns))]
+  (let [bind (partial bindings-for patterns)]
     (if (= kind :ask)
-      {:ask (boolean (some match? entities))}
-      (let [rows (into [] (comp (filter match?)
-                                (map (fn [e]
-                                       (mapv (fn [v]
-                                               (let [pat (first (filter #(= (get-in % [:bind :var]) v) patterns))]
-                                                 (vstr (get e (:attr pat)))))
-                                             vars))))
+      {:ask (boolean (some bind entities))}
+      (let [rows (into [] (comp (keep bind)
+                                (map (fn [bindings]
+                                       (mapv #(vstr (get bindings %)) vars))))
                        entities)
             capped (vec (take limit rows))]
         {:vars vars :rows capped :limited limit :truncated (> (count rows) limit)}))))
