@@ -41,6 +41,8 @@ jobs:
         run: npx nbb bin/build-quality-report.cljk
       - name: Reject stale generated datoms
         run: git diff --exit-code -- data
+      - name: Verify criminal-liability ontology and its Yataverse build input (JUN-1550)
+        run: npx nbb test/criminal_liability_contract.cljk
       - name: Exercise Datascript query contract
         run: clojure -M test/query_contract.cljk
       - name: Verify coverage/registry.edn stays consistent with data/seed

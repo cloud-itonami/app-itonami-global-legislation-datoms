@@ -1,0 +1,133 @@
+#!/usr/bin/env nbb
+;; bin/build-criminal-liability-spec.cljk -- JUN-1550
+;;
+;; Turns ontology/criminal-liability.edn (the Itonami-side source) into
+;; ontology/criminal-liability.yataverse-spec.json, the build input of
+;; `yataverse ontology build` (network-awai/app-itonami-yataverse,
+;; docs/ontology-sql-sparql-viewer.md: objectTypes / connectors / facts /
+;; joinMappings).
+;;
+;; The :law facts are copied from this repository's corpus projection
+;; (data/corpus/jp.go.e-gov.elaws/laws-000.edn) and its Yataverse CID table
+;; (storage/law-text-cids.edn); a :law-keys entry the corpus does not hold fails
+;; the build. Output is deterministic: keys sorted, facts in source order, no
+;; clock read. Pure and offline.
+;;
+;; Run: npx nbb bin/build-criminal-liability-spec.cljk           (writes the file)
+;;      npx nbb bin/build-criminal-liability-spec.cljk --stdout  (prints it)
+(ns build-criminal-liability-spec
+  (:require [edamame.core :as edn]))
+
+(def fs (js/require "fs"))
+(defn slurp* [p] (.toString (.readFileSync fs p)))
+
+(def source-path "ontology/criminal-liability.edn")
+(def out-path "ontology/criminal-liability.yataverse-spec.json")
+(def corpus-path "data/corpus/jp.go.e-gov.elaws/laws-000.edn")
+(def cids-path "storage/law-text-cids.edn")
+
+(def object-types
+  "id -> [display name, attribute keys]. Every attribute is a string; the key is :code
+   (or :law_key for laws), the value other rows join on."
+  {"cl_era"       ["時代" ["code" "order" "name" "summary"]]
+   "cl_doctrine"  ["刑事責任の概念・原則・理論" ["code" "name" "name_en" "kind" "era" "supersedes" "summary" "basis"]]
+   "cl_rationale" ["移行の理由" ["code" "name" "supports" "summary"]]
+   "cl_thinker"   ["思想家" ["code" "name" "era" "doctrine" "contribution"]]
+   "cl_provision" ["条文" ["code" "law_key" "article" "embodies" "text" "note"]]
+   "cl_law"       ["法令（Itonami 法令カタログ）" ["law_key" "title" "number" "local_id" "status" "category"
+                                                   "promulgated_at" "url" "revision_id" "text_sha256" "text_cid"]]})
+
+(def connectors
+  "One connector per object type. Facts carry the connector as provenance."
+  [["itonami.criminal-liability.era"       "cl_era"       "ontology/criminal-liability.edn :eras"]
+   ["itonami.criminal-liability.doctrine"  "cl_doctrine"  "ontology/criminal-liability.edn :doctrines"]
+   ["itonami.criminal-liability.rationale" "cl_rationale" "ontology/criminal-liability.edn :rationales"]
+   ["itonami.criminal-liability.thinker"   "cl_thinker"   "ontology/criminal-liability.edn :thinkers"]
+   ["itonami.criminal-liability.provision" "cl_provision" "ontology/criminal-liability.edn :provisions"]
+   ["itonami.legislation.jp-elaws"         "cl_law"       "data/corpus/jp.go.e-gov.elaws/laws-000.edn + storage/law-text-cids.edn"]])
+
+(def join-mappings
+  [["doctrine_era"        "cl_doctrine"  "era"        "cl_era"      "code"]
+   ["doctrine_supersedes" "cl_doctrine"  "supersedes" "cl_doctrine" "code"]
+   ["rationale_supports"  "cl_rationale" "supports"   "cl_doctrine" "code"]
+   ["thinker_era"         "cl_thinker"   "era"        "cl_era"      "code"]
+   ["thinker_doctrine"    "cl_thinker"   "doctrine"   "cl_doctrine" "code"]
+   ["provision_embodies"  "cl_provision" "embodies"   "cl_doctrine" "code"]
+   ["provision_law"       "cl_provision" "law_key"    "cl_law"      "law_key"]])
+
+(defn snake [k] (.replace (name k) (js/RegExp. "-" "g") "_"))
+
+(defn row->fact [connector-id type-id id-prefix row]
+  (let [attrs (second (get object-types type-id))
+        m (into {} (map (fn [[k v]] [(snake k) (str v)])) row)
+        missing (remove #(contains? m %) attrs)
+        extra (remove (set attrs) (keys m))]
+    (when (seq missing) (throw (ex-info (str type-id " row lacks " (vec missing)) {:row row})))
+    (when (seq extra) (throw (ex-info (str type-id " row has undeclared " (vec extra)) {:row row})))
+    (assoc m "connectorId" connector-id "id" (str id-prefix "-" (get m (first attrs))))))
+
+(defn law-facts [law-keys]
+  (let [laws (into {} (map (juxt :law/key identity)) (edn/parse-string (slurp* corpus-path)))
+        cids (into {} (map (juxt :law-id identity)) (:rows (edn/parse-string (slurp* cids-path))))]
+    (mapv (fn [k]
+            (let [l (or (get laws k) (throw (ex-info (str "law-key not in corpus: " k) {:law-key k})))
+                  row (get cids (:law/local-id l))
+                  ;; Only a :match row addresses the same bytes the corpus names.
+                  cid (if (and row (= :match (:kind row))
+                               (= (:fetched-sha256 row) (:law.text/sha256 l)))
+                        (:cid row)
+                        (throw (ex-info (str "no matching Yataverse CID for " (:law/local-id l)) {:law-key k :row row})))]
+              (row->fact "itonami.legislation.jp-elaws" "cl_law" "law"
+                         {:law_key k :title (:law/title l) :number (:law/number l)
+                          :local_id (:law/local-id l) :status (name (:law/status l))
+                          :category (:law/category l) :promulgated_at (:law/promulgated-at l)
+                          :url (:law/url l) :revision_id (:law/revision-id l)
+                          :text_sha256 (:law.text/sha256 l) :text_cid cid})))
+          law-keys)))
+
+(defn build-spec [src]
+  (let [part (fn [k cid tid pfx] (mapv #(row->fact cid tid pfx %) (get src k)))]
+    {"id" (:ontology/id src)
+     "baseIri" (:ontology/base-iri src)
+     "createdAt" (:ontology/created-at src)
+     "includeDefaults" false
+     "objectTypes" (vec (for [[id [nm attrs]] (sort-by key object-types)]
+                          {"id" id "name" nm "key" [(first attrs)]
+                           "attributes" (into {} (map (fn [a] [a "string"])) attrs)}))
+     "connectors" (vec (for [[id t src*] connectors]
+                         {"id" id "name" src* "objectType" t "status" "implemented"}))
+     "joinMappings" (vec (for [[n lt lk rt rk] join-mappings]
+                           {"name" n "leftType" lt "leftKey" lk "rightType" rt "rightKey" rk "kind" "inner"}))
+     "facts" (vec (concat (part :eras "itonami.criminal-liability.era" "cl_era" "era")
+                          (part :doctrines "itonami.criminal-liability.doctrine" "cl_doctrine" "doctrine")
+                          (part :rationales "itonami.criminal-liability.rationale" "cl_rationale" "rationale")
+                          (part :thinkers "itonami.criminal-liability.thinker" "cl_thinker" "thinker")
+                          (part :provisions "itonami.criminal-liability.provision" "cl_provision" "provision")
+                          (law-facts (:law-keys src))))}))
+
+(defn to-json
+  "Deterministic pretty JSON: map keys in code-unit order, 2-space indent."
+  ([x] (to-json x ""))
+  ([x ind]
+   (let [ind2 (str ind "  ")]
+     (cond
+       (map? x) (if (empty? x) "{}"
+                    (str "{\n"
+                         (->> (sort (keys x))
+                              (map #(str ind2 (js/JSON.stringify %) ": " (to-json (get x %) ind2)))
+                              (interpose ",\n") (apply str))
+                         "\n" ind "}"))
+       (sequential? x) (if (empty? x) "[]"
+                           (str "[\n"
+                                (->> x (map #(str ind2 (to-json % ind2))) (interpose ",\n") (apply str))
+                                "\n" ind "]"))
+       (string? x) (js/JSON.stringify x)
+       (boolean? x) (str x)
+       :else (throw (ex-info (str "unsupported JSON value: " (pr-str x)) {}))))))
+
+(def json (str (to-json (build-spec (edn/parse-string (slurp* source-path)))) "\n"))
+
+(if (some #{"--stdout"} *command-line-args*)
+  (.write js/process.stdout json)
+  (do (.writeFileSync fs out-path json)
+      (println {:wrote out-path :bytes (.byteLength js/Buffer json)})))

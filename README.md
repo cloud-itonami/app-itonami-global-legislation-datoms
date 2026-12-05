@@ -105,6 +105,26 @@ nbb test/cid_manifest_contract.cljk  # 上の独立した再検証 + フィク�
 
 `storage/law-text-cids.edn` が 1 法令 1 行で、取得 bytes の sha256 → CID（CIDv1・raw・sha2-256・base32。第 1 波と同じ形）に加え、annex の key（`:annex-sha256`）、取得日時、e-Gov の版 id（`:revision-id`）、照合区分を持ちます。区分は一致 8,445・改正（新しい版の条文）896・直列化（annex と同じ版のはずが bytes が違う。古い bytes は比べられないので同じ中身だとは言わない）181・annex に無い追加分 13。404 の 1 件（`421CO0000000116`）は上げず `:unavailable` に記録しました。receipt は `storage/yataverse-receipts/` に CAR ごと（storeClass 1、retentionUntil 0）。
 
+### 刑事責任の原則オントロジー（JUN-1550）
+
+問い「刑法はなぜ結果だけで判断せず、故意・過失（内心）を考慮するようになったか」を、法令カタログに結び付いたオントロジーとして整理したもの。正本は `ontology/criminal-liability.edn`（時代 7・概念/原則/理論 18・移行の理由 6・思想家 6・条文 9）。`bin/build-criminal-liability-spec.cljk` が、Yataverse の `ontology build` 入力 `ontology/criminal-liability.yataverse-spec.json`（object type 6・connector 6・join 7・fact 49）を生成します。
+
+- 法令の行（刑法・旧刑法・日本国憲法）は手で書かず、`data/corpus/jp.go.e-gov.elaws/laws-000.edn` と `storage/law-text-cids.edn` の `:match` 行から写します。条文は `provision_law` join で `:law/key` に、法令は `text_cid` で Yataverse 上の本文に結び付きます。
+- 条文の文言は e-Gov 法令API v2 で 2026-12-05 に確かめた版（刑法 `140AC0000000045_20260521_507AC0000000039`）。旧刑法は e-Gov に存続条文の断片しかないため、条文は引用していません。
+- 学説の要約は一般的な整理で、法的助言ではありません。各行の `basis` に根拠を書いています。
+- `test/criminal_liability_contract.cljk`（CI で実行）が、生成物が最新であること、Yataverse の build 規則（id の形、connector 登録、属性の過不足）、join の参照切れ・置換関係の循環がないこと、中心の主張（責任主義が結果責任を置き換える、刑法38条1項が責任主義を表す など）を確かめ、負の対照で検査が実際に失敗することも確かめます。
+
+Yataverse での構築と検証（network-awai/app-itonami-yataverse から）:
+
+```sh
+yataverse ontology build ontology/criminal-liability.yataverse-spec.json -o criminal-liability.car
+yataverse ontology verify criminal-liability.car
+yataverse ontology sql criminal-liability.car --query "SELECT code, name, supersedes FROM cl_doctrine ORDER BY code"
+yataverse ontology view criminal-liability.car --format html -o criminal-liability.html
+```
+
+Yataverse への publish（`car-put`）は外部への書き込みなので、別途承認を得てから行います。
+
 ### canonical-URI sample check（AWAI-3807）
 
 corpus の正準 URI（`:law/url`、95,194 件）が、コミット済みの sha256 アドレスつき entry path（`data/corpus/*/laws-*.edn`。各 shard の sha256 は `data/corpus/manifest.edn` に pin）に解決することを、固定サンプルで確かめます。全文の再取得はしません。

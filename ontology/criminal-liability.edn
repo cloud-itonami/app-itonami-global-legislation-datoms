@@ -1,0 +1,187 @@
+;; ontology/criminal-liability.edn -- 刑事責任の原則オントロジー（正本、JUN-1550）
+;;
+;; 問い: 刑法はなぜ結果だけで判断せず、故意・過失（内心）を考慮するようになったか。
+;;
+;; This file is the Itonami-side source of truth. bin/build-criminal-liability-spec.cljk
+;; turns it into ontology/criminal-liability.yataverse-spec.json, the input of
+;; `yataverse ontology build` (network-awai/app-itonami-yataverse,
+;; docs/ontology-sql-sparql-viewer.md). The :law rows are NOT written here: the
+;; generator copies them from this repository's own corpus projection
+;; (data/corpus/jp.go.e-gov.elaws/laws-000.edn) and Yataverse CID table
+;; (storage/law-text-cids.edn), so a provision always joins a law the catalog holds.
+;;
+;; Content scope: a doctrinal summary, not legal advice. :basis says where each
+;; claim comes from. Article texts in :provisions were read from e-Gov
+;; law_data API v2 on 2026-12-05, revision 140AC0000000045_20260521_507AC0000000039
+;; (刑法) and 321CONSTITUTION_19470503_000000000000000 (日本国憲法), the same
+;; revisions the corpus projection pins. 旧刑法 (113DF0000000036) is held by
+;; e-Gov only as surviving fragments, so no article of it is cited.
+;;
+;; Every reference is a :code of another row; test/criminal_liability_contract.cljk
+;; fails on a dangling one.
+
+{:ontology/id "criminal-liability-2026-12-05"
+ :ontology/base-iri "https://yataverse.com/ontology/criminal-liability#"
+ :ontology/created-at "2026-12-05T00:00:00Z"
+ :ontology/question "刑法はなぜ結果のみで判断せず、故意・過失（内心）を考慮するようになったか"
+
+ ;; ---- 時代 -----------------------------------------------------------------
+ :eras
+ [{:code "archaic" :order "1" :name "古代・中世初期（ゲルマン法など）"
+   :summary "刑罰は被害者側の復讐と賠償の手続き。目的は損害の回復と報復の鎮静で、加害者の内心は問われない。"}
+  {:code "roman-canon" :order "2" :name "ローマ法・教会法"
+   :summary "ローマ法が故意（dolus）と過失（culpa）を区別し、教会法が罪の本質を意思に置いた。中世以降の刑法に流入。"}
+  {:code "enlightenment" :order "3" :name "啓蒙期（18世紀〜19世紀初頭）"
+   :summary "恣意的・残虐な刑罰への批判。刑罰を合理的な制度として再構成し、国家刑罰権を限定する。"}
+  {:code "schools" :order "4" :name "学派の争い（19世紀後半〜20世紀初頭）"
+   :summary "行為と責任に応じた刑を説く古典学派と、行為者の危険性と社会防衛を説く近代学派の対立。"}
+  {:code "normative" :order "5" :name "規範的責任論の時代（20世紀）"
+   :summary "責任を、他の行為を選べたのに違法な行為を選んだことへの非難可能性として捉え直す。"}
+  {:code "jp-meiji" :order "6" :name "日本：近代刑法の継受（明治）"
+   :summary "1880年の旧刑法（フランス法系）を経て、1907年に現行刑法（ドイツ法系）を制定。"}
+  {:code "jp-postwar" :order "7" :name "日本：戦後憲法下"
+   :summary "日本国憲法が思想・良心の自由と適正手続を保障。刑法学では結果無価値論と行為無価値論が対立。"}]
+
+ ;; ---- 概念・原則・理論 --------------------------------------------------------
+ ;; :kind  principle | theory | liability-model | practice | vestige | constitutional-right
+ ;; :supersedes  the :code this one replaced, or "none"
+ :doctrines
+ [{:code "erfolgshaftung" :name "結果責任" :name-en "Liability for result (Erfolgshaftung)"
+   :kind "liability-model" :era "archaic" :supersedes "none"
+   :summary "結果を生じさせた者は、故意か事故かを問わず責任を負う。"
+   :basis "法制史の一般的整理"}
+  {:code "liability-of-things" :name "物・動物への処罰" :name-en "Animal trials and deodand"
+   :kind "practice" :era "archaic" :supersedes "none"
+   :summary "人を死なせた動物や物を裁き、没収する。結果を生んだもの自体を処罰する発想。"
+   :basis "中世欧州の動物裁判、英国の deodand（1846年廃止）"}
+  {:code "dolus-culpa" :name "故意と過失の区別" :name-en "Dolus / culpa"
+   :kind "theory" :era "roman-canon" :supersedes "none"
+   :summary "同じ結果でも、意図した場合と不注意の場合で扱いを分ける。"
+   :basis "ローマ法"}
+  {:code "sin-as-will" :name "罪の本質を意思に置く思想" :name-en "Sin as an act of will"
+   :kind "theory" :era "roman-canon" :supersedes "none"
+   :summary "罪は外に表れた結果ではなく、内面の意思の問題であるとする。"
+   :basis "キリスト教の教会法・道徳神学"}
+  {:code "act-principle" :name "行為主義" :name-en "No punishment for thought alone"
+   :kind "principle" :era "roman-canon" :supersedes "none"
+   :summary "思想や意図だけでは処罰しない。処罰には外部に表れた行為が要る。内心の自由の刑法上の表れ。"
+   :basis "cogitationis poenam nemo patitur（学説彙纂 D.48.19.18、ウルピアヌス）"}
+  {:code "legality" :name "罪刑法定主義" :name-en "Nullum crimen sine lege"
+   :kind "principle" :era "enlightenment" :supersedes "none"
+   :summary "何が犯罪で、どの刑を科すかを、あらかじめ法律で定める。国家刑罰権の恣意を防ぐ。"
+   :basis "ベッカリーア、フォイエルバッハ"}
+  {:code "culpability-principle" :name "責任主義" :name-en "Nulla poena sine culpa"
+   :kind "principle" :era "enlightenment" :supersedes "erfolgshaftung"
+   :summary "故意または過失がなく、行為者を非難できない場合は処罰しない。結果責任を置き換えた中心原則。"
+   :basis "近代刑法学の通説、刑法38条1項"}
+  {:code "psychological-coercion" :name "心理強制説" :name-en "Psychological coercion theory"
+   :kind "theory" :era "enlightenment" :supersedes "none"
+   :summary "刑罰の予告が犯罪の誘惑に対する心理的な対抗動機として働く。選択できる行為者を前提にする。"
+   :basis "フォイエルバッハ"}
+  {:code "classical-school" :name "古典学派" :name-en "Classical school"
+   :kind "theory" :era "schools" :supersedes "none"
+   :summary "自由意思を持つ行為者が行った行為と責任の大きさに応じて刑を科す（行為主義・応報）。"
+   :basis "刑法学史の一般的整理"}
+  {:code "modern-school" :name "近代学派" :name-en "Modern (positivist) school"
+   :kind "theory" :era "schools" :supersedes "none"
+   :summary "刑罰の目的を社会防衛と改善に置き、行為者の危険性に着目する（行為者主義）。"
+   :basis "リスト（マールブルク綱領、1882年）"}
+  {:code "psychological-culpability" :name "心理的責任論" :name-en "Psychological theory of culpability"
+   :kind "theory" :era "schools" :supersedes "none"
+   :summary "責任を、行為者と結果の間の心理的関係（故意・過失）そのものとみる。"
+   :basis "19世紀ドイツ刑法学"}
+  {:code "normative-culpability" :name "規範的責任論" :name-en "Normative theory of culpability"
+   :kind "theory" :era "normative" :supersedes "psychological-culpability"
+   :summary "責任を非難可能性とみる。故意・過失があっても、適法な行為を期待できなければ責任を否定しうる。"
+   :basis "フランク（1907年）"}
+  {:code "expectability" :name "期待可能性" :name-en "Zumutbarkeit"
+   :kind "theory" :era "normative" :supersedes "none"
+   :summary "行為の当時、行為者に適法な行為を期待できたか。できなければ責任が阻却・減少される。"
+   :basis "フロイデンタール（1922年）ほか"}
+  {:code "responsibility-capacity" :name "責任能力" :name-en "Criminal capacity"
+   :kind "principle" :era "jp-meiji" :supersedes "none"
+   :summary "是非を弁別し、それに従って行動する能力。これを欠く者の行為は非難できず、罰しない。"
+   :basis "刑法39条・41条"}
+  {:code "result-aggravated-crime" :name "結果的加重犯" :name-en "Result-qualified offence"
+   :kind "vestige" :era "jp-meiji" :supersedes "none"
+   :summary "基本犯から重い結果が生じたとき重く罰する。判例は重い結果の予見可能性を要しないとし、結果責任の名残と批判される。"
+   :basis "刑法205条ほか、最判昭和32年2月26日"}
+  {:code "result-disvalue" :name "結果無価値論" :name-en "Erfolgsunwert"
+   :kind "theory" :era "jp-postwar" :supersedes "none"
+   :summary "違法性の中心を法益侵害・危険という結果に置く。結果は今も違法と量刑の重要な要素。"
+   :basis "日本の刑法学説"}
+  {:code "act-disvalue" :name "行為無価値論" :name-en "Handlungsunwert"
+   :kind "theory" :era "jp-postwar" :supersedes "none"
+   :summary "違法性の判断に、行為の態様や行為者の主観（故意など）も含める。"
+   :basis "日本の刑法学説"}
+  {:code "freedom-of-thought" :name "思想・良心の自由" :name-en "Freedom of thought and conscience"
+   :kind "constitutional-right" :era "jp-postwar" :supersedes "none"
+   :summary "内心にとどまる限り、国家はこれを処罰も強制もできない。行為主義を憲法が裏付ける。"
+   :basis "日本国憲法19条"}]
+
+ ;; ---- 移行の理由 -------------------------------------------------------------
+ ;; :supports  the :code of the doctrine this reason justifies
+ :rationales
+ [{:code "deterrence-needs-choice" :name "予防効果は選択可能性を前提とする" :supports "culpability-principle"
+   :summary "刑罰で将来の犯罪を防ぐには、行為者がやるかやめるかを選べなければならない。避けられない事故を罰しても誰の行動も変わらない。"}
+  {:code "limit-state-power" :name "国家刑罰権の制限" :supports "legality"
+   :summary "結果だけで罰せるなら、国家は偶然の不運でも人を処罰できる。要件を法律と主観に結び付けて歯止めをかける。"}
+  {:code "blameworthiness" :name "非難可能性" :supports "normative-culpability"
+   :summary "刑罰は、他の行為を選べた者への非難としてのみ正当化される。"}
+  {:code "moral-luck" :name "偶然による不公平の排除" :supports "culpability-principle"
+   :summary "同じ不注意でも、たまたま人がいたかで結果は変わる。結果だけで裁けば運が刑を決める。"}
+  {:code "will-is-the-wrong" :name "悪は意思に宿る" :supports "sin-as-will"
+   :summary "道徳的な非難の対象は外形ではなく、それを選んだ意思である。"}
+  {:code "inner-sphere" :name "内心領域の不可侵" :supports "act-principle"
+   :summary "考えは外から確かめられず、罰すれば思想統制になる。処罰は外に表れた行為に限る。"}]
+
+ ;; ---- 思想家 ---------------------------------------------------------------------
+ :thinkers
+ [{:code "ulpian" :name "ウルピアヌス" :era "roman-canon" :doctrine "act-principle"
+   :contribution "「何人も思考のゆえに罰せられない」（学説彙纂 D.48.19.18）"}
+  {:code "beccaria" :name "チェーザレ・ベッカリーア" :era "enlightenment" :doctrine "legality"
+   :contribution "『犯罪と刑罰』（1764年）。恣意的・残虐な刑罰を批判"}
+  {:code "feuerbach" :name "P.J.A. フォイエルバッハ" :era "enlightenment" :doctrine "psychological-coercion"
+   :contribution "心理強制説と罪刑法定主義の定式化（1801年の教科書）、バイエルン刑法典（1813年）"}
+  {:code "liszt" :name "フランツ・フォン・リスト" :era "schools" :doctrine "modern-school"
+   :contribution "マールブルク綱領（1882年）。目的刑論と行為者への着目"}
+  {:code "frank" :name "ラインハルト・フランク" :era "normative" :doctrine "normative-culpability"
+   :contribution "「責任概念の構成について」（1907年）"}
+  {:code "freudenthal" :name "ベルトホルト・フロイデンタール" :era "normative" :doctrine "expectability"
+   :contribution "期待可能性の理論（1922年）"}]
+
+ ;; ---- 条文 -----------------------------------------------------------------------
+ ;; :law-key joins a :law/key of data/corpus/jp.go.e-gov.elaws/laws-000.edn.
+ ;; :embodies is the :code of the doctrine the provision expresses.
+ :provisions
+ [{:code "keiho-38-1" :law-key "jp-elaws:140AC0000000045" :article "38条1項" :embodies "culpability-principle"
+   :text "罪を犯す意思がない行為は、罰しない。ただし、法律に特別の規定がある場合は、この限りでない。"
+   :note "本文が故意犯処罰の原則、ただし書が過失犯などの特別規定。"}
+  {:code "keiho-38-2" :law-key "jp-elaws:140AC0000000045" :article "38条2項" :embodies "culpability-principle"
+   :text "重い罪に当たるべき行為をしたのに、行為の時にその重い罪に当たることとなる事実を知らなかった者は、その重い罪によって処断することはできない。"
+   :note "認識していない重い事実で処断しない。"}
+  {:code "keiho-39" :law-key "jp-elaws:140AC0000000045" :article "39条" :embodies "responsibility-capacity"
+   :text "心神喪失者の行為は、罰しない。２心神耗弱者の行為は、その刑を減軽する。"
+   :note "結果があっても、非難できない者は罰しない。"}
+  {:code "keiho-41" :law-key "jp-elaws:140AC0000000045" :article "41条" :embodies "responsibility-capacity"
+   :text "十四歳に満たない者の行為は、罰しない。"
+   :note "責任年齢。"}
+  {:code "keiho-43" :law-key "jp-elaws:140AC0000000045" :article "43条" :embodies "result-disvalue"
+   :text "犯罪の実行に着手してこれを遂げなかった者は、その刑を減軽することができる。ただし、自己の意思により犯罪を中止したときは、その刑を減軽し、又は免除する。"
+   :note "結果の有無が刑の重さに影響する。ただし書の中止犯は行為者の意思も考慮する。"}
+  {:code "keiho-205" :law-key "jp-elaws:140AC0000000045" :article "205条" :embodies "result-aggravated-crime"
+   :text "身体を傷害し、よって人を死亡させた者は、三年以上の有期拘禁刑に処する。"
+   :note "傷害致死。死の結果について故意を要しない結果的加重犯。"}
+  {:code "keiho-211" :law-key "jp-elaws:140AC0000000045" :article "211条" :embodies "dolus-culpa"
+   :text "業務上必要な注意を怠り、よって人を死傷させた者は、五年以下の拘禁刑又は百万円以下の罰金に処する。重大な過失により人を死傷させた者も、同様とする。"
+   :note "同じ死傷結果でも、過失犯は故意犯よりはるかに軽い。"}
+  {:code "kenpo-19" :law-key "jp-elaws:321CONSTITUTION" :article "19条" :embodies "freedom-of-thought"
+   :text "思想及び良心の自由は、これを侵してはならない。"
+   :note "内心にとどまる限り処罰しないことの憲法上の根拠。"}
+  {:code "kenpo-31" :law-key "jp-elaws:321CONSTITUTION" :article "31条" :embodies "legality"
+   :text "何人も、法律の定める手続によらなければ、その生命若しくは自由を奪はれ、又はその他の刑罰を科せられない。"
+   :note "罪刑法定主義の憲法上の根拠とされる。"}]
+
+ ;; Laws pulled from the corpus by the generator. 旧刑法 is listed so the
+ ;; jp-meiji era has its instrument; it has no :provisions row (see header).
+ :law-keys ["jp-elaws:113DF0000000036" "jp-elaws:140AC0000000045" "jp-elaws:321CONSTITUTION"]}
