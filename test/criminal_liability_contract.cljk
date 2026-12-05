@@ -1,0 +1,141 @@
+#!/usr/bin/env nbb
+;; Contract for ontology/criminal-liability.edn and its generated Yataverse
+;; build input ontology/criminal-liability.yataverse-spec.json (JUN-1550).
+;;
+;;   1. Freshness: bin/build-criminal-liability-spec.cljk --stdout reproduces the
+;;      committed JSON byte for byte.
+;;   2. Yataverse build rules, re-checked here without running Yataverse (its
+;;      src/ontology.mjs fails closed on the same things): id/name patterns,
+;;      every fact's connector registered, every fact carries every declared
+;;      attribute and nothing else, join types declared.
+;;   3. Ontology integrity: every join value resolves (supersedes may be "none"),
+;;      no supersession cycle, every era is used, and the claims the ontology
+;;      exists to state hold.
+;;   4. Negative controls: the checker rejects a dangling reference, a missing
+;;      attribute, an unregistered connector and a supersession cycle.
+;;
+;; Run: npx nbb test/criminal_liability_contract.cljk   (offline, no Datascript)
+(ns criminal-liability-contract)
+
+(def fs (js/require "fs"))
+(def child (js/require "child_process"))
+(def spec-path "ontology/criminal-liability.yataverse-spec.json")
+
+(defn read-spec [s] (js->clj (js/JSON.parse s)))
+
+(def id-re #"^[a-zA-Z][a-zA-Z0-9._/-]{0,63}$")
+(def join-name-re #"^[a-zA-Z_][a-zA-Z0-9_]{0,63}$")
+(def nullable-joins #{"doctrine_supersedes"})
+
+(defn problems
+  "Every rule violation in spec, as strings. Empty means the spec passes."
+  [spec]
+  (let [types (into {} (map (juxt #(get % "id") identity)) (get spec "objectTypes"))
+        conns (into {} (map (juxt #(get % "id") identity)) (get spec "connectors"))
+        facts (get spec "facts")
+        type-of (fn [f] (get-in conns [(get f "connectorId") "objectType"]))
+        by-type (group-by type-of facts)
+        p (transient [])
+        add! (fn [msg] (conj! p msg))]
+    (doseq [id (keys types)] (when-not (re-matches id-re id) (add! (str "bad object-type id " id))))
+    (doseq [[id c] conns]
+      (when-not (re-matches id-re id) (add! (str "bad connector id " id)))
+      (when-not (contains? types (get c "objectType")) (add! (str "connector " id " -> unknown type"))))
+    (let [ids (map #(get % "id") facts)]
+      (doseq [[id n] (frequencies ids) :when (> n 1)] (add! (str "duplicate fact id " id))))
+    (doseq [f facts]
+      (let [t (type-of f)
+            attrs (set (keys (get-in types [t "attributes"])))
+            present (set (remove #{"id" "connectorId"} (keys f)))]
+        (if-not t
+          (add! (str "fact " (get f "id") " has unregistered connector " (get f "connectorId")))
+          (do (doseq [a (sort attrs) :when (not (contains? present a))]
+                (add! (str "fact " (get f "id") " lacks " a)))
+              (doseq [a (sort present) :when (not (contains? attrs a))]
+                (add! (str "fact " (get f "id") " has undeclared " a)))
+              (doseq [a (sort present) :when (not (and (string? (get f a)) (seq (get f a))))]
+                (add! (str "fact " (get f "id") " has empty " a)))))))
+    (doseq [j (get spec "joinMappings")]
+      (let [[n lt lk rt rk] (map #(get j %) ["name" "leftType" "leftKey" "rightType" "rightKey"])
+            targets (set (map #(get % rk) (get by-type rt)))]
+        (when-not (re-matches join-name-re n) (add! (str "bad join name " n)))
+        (when-not (and (contains? types lt) (contains? types rt)) (add! (str "join " n " names unknown type")))
+        (doseq [f (get by-type lt)
+                :let [v (get f lk)]
+                :when (not (or (contains? targets v)
+                               (and (contains? nullable-joins n) (= v "none"))))]
+          (add! (str "join " n ": " (get f "id") " -> " v " does not resolve")))))
+    ;; supersession must be acyclic
+    (let [succ (into {} (map (juxt #(get % "code") #(get % "supersedes"))) (get by-type "cl_doctrine"))]
+      (doseq [start (keys succ)]
+        (loop [seen #{start} cur (get succ start)]
+          (cond (or (nil? cur) (= cur "none")) nil
+                (contains? seen cur) (add! (str "supersession cycle through " start))
+                :else (recur (conj seen cur) (get succ cur))))))
+    (persistent! p)))
+
+(defn fact [spec type code]
+  (let [c (some #(when (= type (get % "objectType")) (get % "id")) (get spec "connectors"))]
+    (some #(when (and (= c (get % "connectorId")) (= code (get % "code" (get % "law_key")))) %)
+          (get spec "facts"))))
+
+(let [committed (.toString (.readFileSync fs spec-path))
+      regenerated (.toString (.execFileSync child "npx" #js ["nbb" "bin/build-criminal-liability-spec.cljk" "--stdout"]))
+      spec (read-spec committed)
+      by-type (fn [t] (filter #(= t (get-in (into {} (map (juxt (fn [c] (get c "id")) identity)) (get spec "connectors"))
+                                             [(get % "connectorId") "objectType"]))
+                              (get spec "facts")))]
+  ;; 1. freshness
+  (assert (= committed regenerated)
+          "ontology/criminal-liability.yataverse-spec.json is stale -- run npx nbb bin/build-criminal-liability-spec.cljk")
+
+  ;; 2 + 3. rules and integrity
+  (let [ps (problems spec)]
+    (assert (empty? ps) (str "spec violates the build contract: " (pr-str ps))))
+  (assert (false? (get spec "includeDefaults")) "the tender/kkj defaults must stay out of this snapshot")
+  (let [eras (set (map #(get % "code") (by-type "cl_era")))
+        used (set (concat (map #(get % "era") (by-type "cl_doctrine")) (map #(get % "era") (by-type "cl_thinker"))))]
+    (assert (= eras used) (str "every era must carry a doctrine or thinker; unused: " (remove used eras))))
+
+  ;; the claims the ontology states
+  (assert (= "erfolgshaftung" (get (fact spec "cl_doctrine" "culpability-principle") "supersedes"))
+          "責任主義 must supersede 結果責任")
+  (assert (= "psychological-culpability" (get (fact spec "cl_doctrine" "normative-culpability") "supersedes"))
+          "規範的責任論 must supersede 心理的責任論")
+  (assert (= "vestige" (get (fact spec "cl_doctrine" "result-aggravated-crime") "kind"))
+          "結果的加重犯 is recorded as a vestige of result liability")
+  (let [p (fact spec "cl_provision" "keiho-38-1")]
+    (assert (= ["culpability-principle" "jp-elaws:140AC0000000045"] [(get p "embodies") (get p "law_key")])
+            "刑法38条1項 must embody 責任主義 and join 刑法"))
+  (assert (= "freedom-of-thought" (get (fact spec "cl_provision" "kenpo-19") "embodies"))
+          "憲法19条 must embody 思想・良心の自由")
+  (assert (seq (filter #(= "act-principle" (get % "supports")) (by-type "cl_rationale")))
+          "行為主義 needs a stated rationale")
+  (let [law (fact spec "cl_law" "jp-elaws:140AC0000000045")]
+    (assert (= ["刑法" "bafkreihcjmkcz22lpj2iufudlxsjq4h6szzbmx67bztdlcyfabf57bujua"]
+               [(get law "title") (get law "text_cid")])
+            "刑法 must carry its corpus title and Yataverse text CID"))
+
+  ;; 4. negative controls
+  (let [mutate (fn [f] (update spec "facts" #(mapv (fn [x] (if (= "doctrine-legality" (get x "id")) (f x) x)) %)))
+        rejects? (fn [s re] (some #(re-find re %) (problems s)))]
+    (assert (rejects? (mutate #(assoc % "era" "no-such-era")) #"doctrine_era: doctrine-legality")
+            "a dangling era reference must be rejected")
+    (assert (rejects? (mutate #(dissoc % "basis")) #"lacks basis") "a missing attribute must be rejected")
+    (assert (rejects? (mutate #(assoc % "extra" "x")) #"undeclared extra") "an undeclared attribute must be rejected")
+    (assert (rejects? (mutate #(assoc % "connectorId" "itonami.unknown")) #"unregistered connector")
+            "an unregistered connector must be rejected")
+    (assert (rejects? (update spec "facts"
+                              (fn [fs*] (mapv #(if (= "doctrine-erfolgshaftung" (get % "id"))
+                                                 (assoc % "supersedes" "culpability-principle") %) fs*)))
+                      #"supersession cycle")
+            "a supersession cycle must be rejected")
+    (assert (rejects? (update spec "facts" #(mapv (fn [x] (if (= "provision-kenpo-31" (get x "id"))
+                                                            (assoc x "law_key" "jp-elaws:NOPE") x)) %))
+                      #"provision_law")
+            "a provision joined to a law outside the snapshot must be rejected"))
+
+  (println {:status :ok
+            :facts (count (get spec "facts"))
+            :object-types (count (get spec "objectTypes"))
+            :joins (count (get spec "joinMappings"))}))
