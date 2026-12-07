@@ -7,3 +7,6 @@ node_modules/
 # throwaway checkouts of joined repositories (bin/verify-states-join.cljk takes
 # the checkout path as an argument; the delivery test clones here)
 .joins/
+
+# OSDK (Kanji #655 dual-maintenance): compiled IR
+osdk/ontology.json

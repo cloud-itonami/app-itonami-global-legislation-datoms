@@ -1,0 +1,1302 @@
+// Auto-generated typed OSDK data definition module (.osdk.mts)
+// Source EDN: cloud-itonami/app-itonami-global-legislation-datoms :: maturity/scorecard.edn
+// Dual-maintenance mode: .mts is canonical; original .edn retained for lossless parity verification
+
+export const SOURCE_METADATA = {
+  "repoId": "cloud-itonami/app-itonami-global-legislation-datoms",
+  "relativePath": "maturity/scorecard.edn",
+  "sourceSha256": "8d39fcb14d0eea14dfa1cbe98dd28ed3099779edd19af46eb6fca9e5e1eb2e05",
+  "artifactKind": "data-record",
+  "schemaKind": "record-map",
+  "formCount": 1,
+  "dualMaintenanceMode": "mts-canonical-edn-retained",
+  "generatedAt": "2026-12-07T17:14:16.452Z"
+} as const;
+
+export const OSDK_OBJECT_API_NAMES = [
+  "MaturityScorecardRecord",
+  "MaturityScorecardMaturityCriteriaItem"
+] as const;
+
+export const EDN_KEY_MAPPING = [
+  {
+    "ednKey": ":criterion",
+    "keyKind": "keyword",
+    "localName": "criterion",
+    "osdkProperty": "criterion",
+    "occurrences": 27
+  },
+  {
+    "ednKey": ":evidence",
+    "keyKind": "keyword",
+    "localName": "evidence",
+    "osdkProperty": "evidence",
+    "occurrences": 27
+  },
+  {
+    "ednKey": ":maturity/as-of",
+    "keyKind": "keyword",
+    "namespace": "maturity",
+    "localName": "as-of",
+    "osdkProperty": "maturityAsOf",
+    "occurrences": 1
+  },
+  {
+    "ednKey": ":maturity/criteria",
+    "keyKind": "keyword",
+    "namespace": "maturity",
+    "localName": "criteria",
+    "osdkProperty": "maturityCriteria",
+    "occurrences": 1
+  },
+  {
+    "ednKey": ":maturity/level",
+    "keyKind": "keyword",
+    "namespace": "maturity",
+    "localName": "level",
+    "osdkProperty": "maturityLevel",
+    "occurrences": 1
+  },
+  {
+    "ednKey": ":status",
+    "keyKind": "keyword",
+    "localName": "status",
+    "osdkProperty": "status",
+    "occurrences": 27
+  }
+] as const;
+
+export const EDN_TAGGED_VALUES = [] as const;
+
+export const OSDK_SEED_RECORDS = [
+  {
+    "objectApiName": "MaturityScorecardRecord",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#root",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#root",
+      "maturityAsOf": "2026-08-04",
+      "maturityLevel": ":r3-full-text-corpus-and-dependency-graph",
+      "maturityCriteria": "[{\":criterion\":\":semantic-schema\",\":status\":\":met\",\":evidence\":\"schema/legislation.edn\"},{\":criterion\":\":provenance-per-row\",\":status\":\":met\",\":evidence\":[\":legal-source/provenance-doc\",\":legal-source/url-provenance\",\":legal-source/license-provenance\"]},{\":criterion\":\":license-grading-complete\",\":status\":\":met\",\":evidence\":\"data/quality-report.edn :quality/tier-unspecified = 0; every :general-legal-knowledge-graded row carries :legal-source/license-basis (bin/verify-seed-provenance.cljk enforces this pairing)\"},{\":criterion\":\":datascript-query-verification\",\":status\":\":met\",\":evidence\":\"queries/examples.edn (11 queries) を Datascript db-with で実行\"},{\":criterion\":\":kotoba-eavt-export\",\":status\":\":met\",\":evidence\":\"data/world-legislation.kotoba.edn\"},{\":criterion\":\":consumer-contracts\",\":status\":\":met\",\":evidence\":\"connections/actors.edn\"},{\":criterion\":\":read-only-consumer-adapter\",\":status\":\":met\",\":evidence\":\"adapters/read_only.cljk + connections/actors.edn. test/query_contract.cljk previously only exercised the HAPPY path (a well-formed consumer, a published query-id); as of 2026-07-10 it also asserts the two rejection paths that make this a real contract boundary: require-provenance! throws on a consumer missing/emptying :consumer/required-provenance, and query throws on an unpublished query-id rather than silently returning nil.\"},{\":criterion\":\":coverage-quality-gate\",\":status\":\":met\",\":evidence\":\"data/quality-report.edn + test/query_contract.cljk\"},{\":criterion\":\":seed-provenance-verification\",\":status\":\":met\",\":evidence\":\"bin/verify-seed-provenance.cljk — every legal-source row checked against an allow-listed monorepo doc, the prohibited-vendor list, and (for :general-legal-knowledge rows) a mandatory :license-basis\"},{\":criterion\":\":ci-contract-validation\",\":status\":\":met\",\":evidence\":\"GitHub Actions: seed-provenance verification → CI-lock verification → deterministic build (against locked ooyake checkout) → generated diff gate → Datascript contract test → coverage-registry consistency test\"},{\":criterion\":\":legislature-court-reference-coverage\",\":status\":\":met\",\":evidence\":\"186 legislatures + 144 courts + 198 jurisdictions, mechanically parsed from etzhayyim/com-etzhayyim-ooyake's world-legislatures.edn / world-courts.edn / world-countries.edn+seed.edn+g20.edn (bin/build.cljk) at a locked revision (sources.lock.edn) -- no hand-typed per-country rows\"},{\":criterion\":\":hanrei-international-courts-coverage\",\":status\":\":met\",\":evidence\":\"all 8 of hanrei's named international courts (ICJ/ICC/ECHR/CJEU/IACHR/ACHPR/ITLOS/WTO AB) present as :legal-source rows tagged :legal-source/hanrei-court-code\"},{\":criterion\":\":coverage-registry-consistency\",\":status\":\":met\",\":evidence\":\"test/coverage_registry_contract.cljk — coverage/registry.edn (README: hand-maintained overview, NOT part of the bin/build.cljk pipeline) has no other check that its jurisdiction codes and :coverage/wave-1-sources ids stay consistent with data/seed/legal-sources.edn. Adapted (2026-07-10) to compare against legal-sources' own :legal-source/jurisdiction set directly, since data/seed/jurisdictions.edn was retired in favor of the mechanically-derived legislature-court-reference-coverage above; verified 21/21 legal-source jurisdictions match and all wave-1-sources ids resolve, CI-pinned via .github/workflows/contract.yml\"},{\":criterion\":\":raw-source-integrity\",\":status\":\":met\",\":evidence\":\"Was :not-applicable through 2026-07-10 because no upstream DataLad raw dataset existed for world legislation TEXT. Four now do (ADR-2608041800): etzhayyim/{jp.go.e-gov.elaws, eu.europa.eur-lex, uk.gov.legislation, gov.govinfo.bulkdata}. Each preserves upstream bytes VERBATIM (no normalisation, no re-serialisation) and publishes raw/source-catalog.edn with a sha256 per file, so a consumer can verify custody without trusting the fetcher. Pinned by revision in sources.lock.edn and checked out at those revisions in CI. NOTE the boundary: this criterion is now met for the four ingested sources; the other 31 legal-source rows remain :status/cataloged and have no raw dataset.\"},{\":criterion\":\":locked-source-revisions\",\":status\":\":met\",\":evidence\":\"sources.lock.edn pins etzhayyim/com-etzhayyim-ooyake; .github/workflows/contract.yml checks it out at that revision; bin/verify-ci-lock.cljk asserts the two agree\"},{\":criterion\":\":automated-upstream-drift-report\",\":status\":\":not-applicable\",\":evidence\":\"no live upstream URL to poll for the legal-source class -- it is sourced from static in-repo docs, not a live feed. ooyake's own registries could in principle drift; revisit if that becomes a recurring reconciliation need.\"},{\":criterion\":\":lock-pin-freshness-report\",\":status\":\":met\",\":evidence\":\"bin/check-lock-freshness.cljk -- GitHub compare API check of each sources.lock.edn pin against its repository's current default branch (the superproject's own 'pin鮮度' convention, applied to this repo's ooyake pin). Informational only: always exits 0, never auto-relocks -- re-locking (re-run bin/build.cljk against a new revision + re-verify + re-commit generated data) stays a separate, deliberate step. Wired into .github/workflows/contract.yml as a non-blocking step. HONEST current finding (2026-07-10): etzhayyim/com-etzhayyim-ooyake's pinned revision (c35c46a) is still 1 commit behind that repo's main as of this iteration -- the lock is stale; re-locking is not done by this repo's automation. The interpretation logic (ahead-count -> stale?) was refactored into a pure `interpret-compare` fn and is now self-tested with synthetic inputs on every invocation -- no network/GITHUB_TOKEN dependency for the test itself, so it cannot flake or hit API rate limits (the live GitHub compare call remains best-effort/non-blocking as before).\"},{\":criterion\":\":full-text-corpus\",\":status\":\":met\",\":evidence\":\"ADR-2608041800. 95,194 law entities across 4 jurisdictions, 31,970 of them addressing preserved full text totalling 3,425,189,407 bytes, in 4 revision-locked DataLad datasets. Complete-as-a-class per source: 9,523 of the 9,536 laws e-Gov lists (JP -- the other 13 return HTTP 404 code 404004 from e-Gov itself and are enumerated by id in that dataset's :catalog/known-gaps), ALL 3,267 UK Public General Acts 1801-2026, ALL 1,114 EU directives in force, 18,066 of 18,154 measures + public laws of the 119th Congress (US). Verified by test/corpus_contract.cljk. Reversal of the previous :explicitly-out-of-scope status; the ADR states why.\"},{\":criterion\":\":fetched-bodies-are-validated\",\":status\":\":met\",\":evidence\":\"Added after the first JP corpus shipped 8,548 identical HTML 404 pages that laws.e-gov.go.jp served with HTTP 200 -- accepted because the fetcher checked only resp.ok. Nothing downstream caught it: the file count, the failure log (empty), the index row count and every quality threshold all looked correct. It surfaced only because git-annex deduplicated 9,537 files into 989 keys. Fetchers now pass a :validate predicate into lib/fetch-buffer (a failing 2xx body is retried on the same backoff as a 5xx) AND re-validate files already on disk before skipping them, without which a resumed run preserves the saved error pages forever. Re-fetched corpus: 9,523 texts, all sha256 distinct, 1,229,999,063 bytes -- 2.4x the bogus one. The same duplicate-ratio check was run against the other three sources and found no contamination (EU 1,114 / UK 3,267 / US 20,852 bill versions, all distinct). General rule this encodes: a status code is not evidence about a body, and a matching row count is not evidence of health -- check the duplicate ratio of the content.\"},{\":criterion\":\":no-text-stored-in-this-repo\",\":status\":\":met\",\":evidence\":\"data/quality-report.edn :quality/text-bytes-held-here is gated at a maximum of 0 and asserted by test/query_contract.cljk. This is the surviving half of the old ':quality/ingested-full-text pinned to 0' invariant: that single number conflated 'this repo holds no text' (still true, still enforced) with 'no text has been ingested anywhere' (false since 2026-08-04). Keeping one number would have required lying about one of the two.\"},{\":criterion\":\":dependency-graph\",\":status\":\":met\",\":evidence\":\"646,468 law-to-law edges across 13 relation kinds (amends / repeals / implicitly-repeals / based-on / completes / corrects / codified-as / cites / became-law / identical-measure / companion-measure / procedurally-related / related-measure). Every edge derives from structured upstream metadata, never from natural-language inference over the text. queries/examples.edn publishes :what-amends, :what-repeals, :legal-basis-closure (recursive), :dangling-edges. test/corpus_contract.cljk asserts edge DIRECTION, not just count: the Constitution of Japan has never been amended, so a non-empty :what-amends result on it means a from/to inversion -- a bug row counts cannot see.\"},{\":criterion\":\":dangling-edges-disclosed\",\":status\":\":met\",\":evidence\":\":law.rel/resolved? is stored per edge; 370,551 of 646,468 edges resolve and the remaining 275,917 point outside this projection (mostly EU amending acts long since absorbed). They are kept, not dropped: an edge recording that something was repealed is the useful case. queries/examples.edn :dangling-edges makes the set enumerable rather than leaving the graph to look complete.\"},{\":criterion\":\":corpus-catalog-join\",\":status\":\":met\",\":evidence\":\"bin/build-corpus.cljk rewrites each dataset's :law/source-id to the CATALOG's id at the boundary, so :law/source-id joins :legal-source/id. Without it, 'under what licence may I use this text?' (queries/examples.edn :corpus-source-license) silently returns nothing -- test/corpus_contract.cljk asserts the join resolves to :tier/a for a known law.\"},{\":criterion\":\":ci-verifies-the-committed-projection\",\":status\":\":met\",\":evidence\":\"CI is the murakumo mac-mini fleet, not GitHub Actions (owner instruction 2026-08-05; workspace decision ADR-2607300900). Gate scripts/fleet-ci/gates/legislation-corpus-check.cljs, registered in scripts/fleet-ci/gates.edn with :cd true, runs on every tip change and asserts: every declared shard's sha256 AND byte count AND entity count against data/corpus/manifest.edn; the quality-report floors and :quality/text-bytes-held-here = 0; manifest totals vs quality-report totals; on the JP shard, :law/key and :law.rel/id uniqueness, text-address shape, exactly 13 laws without text, and edge DIRECTION (an incoming amends edge on the Constitution of Japan means from/to was swapped); the corpus->catalog licence join; and schema declaration of the corpus attributes. Verified to FAIL correctly: a single-character edit to a UK shard produced exit 1 with a sha256 mismatch, and the clean tree exits 0 (2026-08-05).\"},{\":criterion\":\":ci-detects-a-tampered-shard\",\":status\":\":met\",\":evidence\":\"The sha256 check closes what the GitHub Actions design structurally could not. Actions only ever read values that were already committed; nothing regenerated the files, so `git diff --exit-code -- data` stayed silent and a hand-edited shard that remained internally consistent would have passed. This was recorded as :ci-rebuilds-corpus :known-gap on 2026-08-04-05 and is now closed by a different mechanism than the one proposed then.\"},{\":criterion\":\":ci-rederives-corpus\",\":status\":\":known-gap\",\":evidence\":\"Nothing RE-DERIVES data/corpus/** from the locked source datasets in CI; that needs their index/ trees on a fleet node. The sha256 gate makes tampering detectable but does not make the derivation reproducible. Also not done: the EU/UK/US shards are verified by sha256 and entity count only, not parsed for semantics (646,468 edges take minutes to read with edamame). The Datascript assertions do not run on the fleet gate either, but NOT for the reason first recorded here: that said the nodes have no outbound HTTPS, which was one 2026-07-26 measurement of one node (zebulun) inherited from fleet-ci README. Measured directly on 2026-08-05, all ten reachable nodes return 200 from repo1.maven.org, so a maven dep would resolve. They stay in the local contract (clojure -M test/query_contract.cljk) because the sha256/count/edge-direction checks need no Datalog engine and run faster, not because the fleet cannot host them.\"},{\":criterion\":\":corpus-coverage-is-four-jurisdictions\",\":status\":\":known-gap\",\":evidence\":\"The corpus covers JPN, EU, GBR, USA. The catalog knows 198 jurisdictions and 186 legislatures. Naming this a gap rather than a level: coverage is not 'the world', and every source's own raw/source-catalog.edn :catalog/known-gaps names what it did NOT take (EU regulation full text, UK statutory instruments and devolved legislation, US congresses before the 119th and the US Code, JP case law and in-text citation edges). Adding a jurisdiction is one row in bin/build-corpus.cljk :datasets plus one DataLad dataset.\"}]"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[0]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[0]",
+      "criterion": ":semantic-schema",
+      "status": ":met",
+      "evidence": "schema/legislation.edn"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[1]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[1]",
+      "criterion": ":provenance-per-row",
+      "status": ":met",
+      "evidence": "[\":legal-source/provenance-doc\",\":legal-source/url-provenance\",\":legal-source/license-provenance\"]"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[2]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[2]",
+      "criterion": ":license-grading-complete",
+      "status": ":met",
+      "evidence": "data/quality-report.edn :quality/tier-unspecified = 0; every :general-legal-knowledge-graded row carries :legal-source/license-basis (bin/verify-seed-provenance.cljk enforces this pairing)"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[3]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[3]",
+      "criterion": ":datascript-query-verification",
+      "status": ":met",
+      "evidence": "queries/examples.edn (11 queries) を Datascript db-with で実行"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[4]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[4]",
+      "criterion": ":kotoba-eavt-export",
+      "status": ":met",
+      "evidence": "data/world-legislation.kotoba.edn"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[5]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[5]",
+      "criterion": ":consumer-contracts",
+      "status": ":met",
+      "evidence": "connections/actors.edn"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[6]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[6]",
+      "criterion": ":read-only-consumer-adapter",
+      "status": ":met",
+      "evidence": "adapters/read_only.cljk + connections/actors.edn. test/query_contract.cljk previously only exercised the HAPPY path (a well-formed consumer, a published query-id); as of 2026-07-10 it also asserts the two rejection paths that make this a real contract boundary: require-provenance! throws on a consumer missing/emptying :consumer/required-provenance, and query throws on an unpublished query-id rather than silently returning nil."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[7]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[7]",
+      "criterion": ":coverage-quality-gate",
+      "status": ":met",
+      "evidence": "data/quality-report.edn + test/query_contract.cljk"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[8]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[8]",
+      "criterion": ":seed-provenance-verification",
+      "status": ":met",
+      "evidence": "bin/verify-seed-provenance.cljk — every legal-source row checked against an allow-listed monorepo doc, the prohibited-vendor list, and (for :general-legal-knowledge rows) a mandatory :license-basis"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[9]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[9]",
+      "criterion": ":ci-contract-validation",
+      "status": ":met",
+      "evidence": "GitHub Actions: seed-provenance verification → CI-lock verification → deterministic build (against locked ooyake checkout) → generated diff gate → Datascript contract test → coverage-registry consistency test"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[10]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[10]",
+      "criterion": ":legislature-court-reference-coverage",
+      "status": ":met",
+      "evidence": "186 legislatures + 144 courts + 198 jurisdictions, mechanically parsed from etzhayyim/com-etzhayyim-ooyake's world-legislatures.edn / world-courts.edn / world-countries.edn+seed.edn+g20.edn (bin/build.cljk) at a locked revision (sources.lock.edn) -- no hand-typed per-country rows"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[11]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[11]",
+      "criterion": ":hanrei-international-courts-coverage",
+      "status": ":met",
+      "evidence": "all 8 of hanrei's named international courts (ICJ/ICC/ECHR/CJEU/IACHR/ACHPR/ITLOS/WTO AB) present as :legal-source rows tagged :legal-source/hanrei-court-code"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[12]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[12]",
+      "criterion": ":coverage-registry-consistency",
+      "status": ":met",
+      "evidence": "test/coverage_registry_contract.cljk — coverage/registry.edn (README: hand-maintained overview, NOT part of the bin/build.cljk pipeline) has no other check that its jurisdiction codes and :coverage/wave-1-sources ids stay consistent with data/seed/legal-sources.edn. Adapted (2026-07-10) to compare against legal-sources' own :legal-source/jurisdiction set directly, since data/seed/jurisdictions.edn was retired in favor of the mechanically-derived legislature-court-reference-coverage above; verified 21/21 legal-source jurisdictions match and all wave-1-sources ids resolve, CI-pinned via .github/workflows/contract.yml"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[13]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[13]",
+      "criterion": ":raw-source-integrity",
+      "status": ":met",
+      "evidence": "Was :not-applicable through 2026-07-10 because no upstream DataLad raw dataset existed for world legislation TEXT. Four now do (ADR-2608041800): etzhayyim/{jp.go.e-gov.elaws, eu.europa.eur-lex, uk.gov.legislation, gov.govinfo.bulkdata}. Each preserves upstream bytes VERBATIM (no normalisation, no re-serialisation) and publishes raw/source-catalog.edn with a sha256 per file, so a consumer can verify custody without trusting the fetcher. Pinned by revision in sources.lock.edn and checked out at those revisions in CI. NOTE the boundary: this criterion is now met for the four ingested sources; the other 31 legal-source rows remain :status/cataloged and have no raw dataset."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[14]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[14]",
+      "criterion": ":locked-source-revisions",
+      "status": ":met",
+      "evidence": "sources.lock.edn pins etzhayyim/com-etzhayyim-ooyake; .github/workflows/contract.yml checks it out at that revision; bin/verify-ci-lock.cljk asserts the two agree"
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[15]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[15]",
+      "criterion": ":automated-upstream-drift-report",
+      "status": ":not-applicable",
+      "evidence": "no live upstream URL to poll for the legal-source class -- it is sourced from static in-repo docs, not a live feed. ooyake's own registries could in principle drift; revisit if that becomes a recurring reconciliation need."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[16]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[16]",
+      "criterion": ":lock-pin-freshness-report",
+      "status": ":met",
+      "evidence": "bin/check-lock-freshness.cljk -- GitHub compare API check of each sources.lock.edn pin against its repository's current default branch (the superproject's own 'pin鮮度' convention, applied to this repo's ooyake pin). Informational only: always exits 0, never auto-relocks -- re-locking (re-run bin/build.cljk against a new revision + re-verify + re-commit generated data) stays a separate, deliberate step. Wired into .github/workflows/contract.yml as a non-blocking step. HONEST current finding (2026-07-10): etzhayyim/com-etzhayyim-ooyake's pinned revision (c35c46a) is still 1 commit behind that repo's main as of this iteration -- the lock is stale; re-locking is not done by this repo's automation. The interpretation logic (ahead-count -> stale?) was refactored into a pure `interpret-compare` fn and is now self-tested with synthetic inputs on every invocation -- no network/GITHUB_TOKEN dependency for the test itself, so it cannot flake or hit API rate limits (the live GitHub compare call remains best-effort/non-blocking as before)."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[17]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[17]",
+      "criterion": ":full-text-corpus",
+      "status": ":met",
+      "evidence": "ADR-2608041800. 95,194 law entities across 4 jurisdictions, 31,970 of them addressing preserved full text totalling 3,425,189,407 bytes, in 4 revision-locked DataLad datasets. Complete-as-a-class per source: 9,523 of the 9,536 laws e-Gov lists (JP -- the other 13 return HTTP 404 code 404004 from e-Gov itself and are enumerated by id in that dataset's :catalog/known-gaps), ALL 3,267 UK Public General Acts 1801-2026, ALL 1,114 EU directives in force, 18,066 of 18,154 measures + public laws of the 119th Congress (US). Verified by test/corpus_contract.cljk. Reversal of the previous :explicitly-out-of-scope status; the ADR states why."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[18]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[18]",
+      "criterion": ":fetched-bodies-are-validated",
+      "status": ":met",
+      "evidence": "Added after the first JP corpus shipped 8,548 identical HTML 404 pages that laws.e-gov.go.jp served with HTTP 200 -- accepted because the fetcher checked only resp.ok. Nothing downstream caught it: the file count, the failure log (empty), the index row count and every quality threshold all looked correct. It surfaced only because git-annex deduplicated 9,537 files into 989 keys. Fetchers now pass a :validate predicate into lib/fetch-buffer (a failing 2xx body is retried on the same backoff as a 5xx) AND re-validate files already on disk before skipping them, without which a resumed run preserves the saved error pages forever. Re-fetched corpus: 9,523 texts, all sha256 distinct, 1,229,999,063 bytes -- 2.4x the bogus one. The same duplicate-ratio check was run against the other three sources and found no contamination (EU 1,114 / UK 3,267 / US 20,852 bill versions, all distinct). General rule this encodes: a status code is not evidence about a body, and a matching row count is not evidence of health -- check the duplicate ratio of the content."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[19]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[19]",
+      "criterion": ":no-text-stored-in-this-repo",
+      "status": ":met",
+      "evidence": "data/quality-report.edn :quality/text-bytes-held-here is gated at a maximum of 0 and asserted by test/query_contract.cljk. This is the surviving half of the old ':quality/ingested-full-text pinned to 0' invariant: that single number conflated 'this repo holds no text' (still true, still enforced) with 'no text has been ingested anywhere' (false since 2026-08-04). Keeping one number would have required lying about one of the two."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[20]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[20]",
+      "criterion": ":dependency-graph",
+      "status": ":met",
+      "evidence": "646,468 law-to-law edges across 13 relation kinds (amends / repeals / implicitly-repeals / based-on / completes / corrects / codified-as / cites / became-law / identical-measure / companion-measure / procedurally-related / related-measure). Every edge derives from structured upstream metadata, never from natural-language inference over the text. queries/examples.edn publishes :what-amends, :what-repeals, :legal-basis-closure (recursive), :dangling-edges. test/corpus_contract.cljk asserts edge DIRECTION, not just count: the Constitution of Japan has never been amended, so a non-empty :what-amends result on it means a from/to inversion -- a bug row counts cannot see."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[21]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[21]",
+      "criterion": ":dangling-edges-disclosed",
+      "status": ":met",
+      "evidence": ":law.rel/resolved? is stored per edge; 370,551 of 646,468 edges resolve and the remaining 275,917 point outside this projection (mostly EU amending acts long since absorbed). They are kept, not dropped: an edge recording that something was repealed is the useful case. queries/examples.edn :dangling-edges makes the set enumerable rather than leaving the graph to look complete."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[22]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[22]",
+      "criterion": ":corpus-catalog-join",
+      "status": ":met",
+      "evidence": "bin/build-corpus.cljk rewrites each dataset's :law/source-id to the CATALOG's id at the boundary, so :law/source-id joins :legal-source/id. Without it, 'under what licence may I use this text?' (queries/examples.edn :corpus-source-license) silently returns nothing -- test/corpus_contract.cljk asserts the join resolves to :tier/a for a known law."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[23]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[23]",
+      "criterion": ":ci-verifies-the-committed-projection",
+      "status": ":met",
+      "evidence": "CI is the murakumo mac-mini fleet, not GitHub Actions (owner instruction 2026-08-05; workspace decision ADR-2607300900). Gate scripts/fleet-ci/gates/legislation-corpus-check.cljs, registered in scripts/fleet-ci/gates.edn with :cd true, runs on every tip change and asserts: every declared shard's sha256 AND byte count AND entity count against data/corpus/manifest.edn; the quality-report floors and :quality/text-bytes-held-here = 0; manifest totals vs quality-report totals; on the JP shard, :law/key and :law.rel/id uniqueness, text-address shape, exactly 13 laws without text, and edge DIRECTION (an incoming amends edge on the Constitution of Japan means from/to was swapped); the corpus->catalog licence join; and schema declaration of the corpus attributes. Verified to FAIL correctly: a single-character edit to a UK shard produced exit 1 with a sha256 mismatch, and the clean tree exits 0 (2026-08-05)."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[24]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[24]",
+      "criterion": ":ci-detects-a-tampered-shard",
+      "status": ":met",
+      "evidence": "The sha256 check closes what the GitHub Actions design structurally could not. Actions only ever read values that were already committed; nothing regenerated the files, so `git diff --exit-code -- data` stayed silent and a hand-edited shard that remained internally consistent would have passed. This was recorded as :ci-rebuilds-corpus :known-gap on 2026-08-04-05 and is now closed by a different mechanism than the one proposed then."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[25]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[25]",
+      "criterion": ":ci-rederives-corpus",
+      "status": ":known-gap",
+      "evidence": "Nothing RE-DERIVES data/corpus/** from the locked source datasets in CI; that needs their index/ trees on a fleet node. The sha256 gate makes tampering detectable but does not make the derivation reproducible. Also not done: the EU/UK/US shards are verified by sha256 and entity count only, not parsed for semantics (646,468 edges take minutes to read with edamame). The Datascript assertions do not run on the fleet gate either, but NOT for the reason first recorded here: that said the nodes have no outbound HTTPS, which was one 2026-07-26 measurement of one node (zebulun) inherited from fleet-ci README. Measured directly on 2026-08-05, all ten reachable nodes return 200 from repo1.maven.org, so a maven dep would resolve. They stay in the local contract (clojure -M test/query_contract.cljk) because the sha256/count/edge-direction checks need no Datalog engine and run faster, not because the fleet cannot host them."
+    }
+  },
+  {
+    "objectApiName": "MaturityScorecardMaturityCriteriaItem",
+    "record": {
+      "recordId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[26]",
+      "artifactId": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn",
+      "title": "cloud-itonami/app-itonami-global-legislation-datoms::maturity/scorecard.edn#:maturity/criteria[26]",
+      "criterion": ":corpus-coverage-is-four-jurisdictions",
+      "status": ":known-gap",
+      "evidence": "The corpus covers JPN, EU, GBR, USA. The catalog knows 198 jurisdictions and 186 legislatures. Naming this a gap rather than a level: coverage is not 'the world', and every source's own raw/source-catalog.edn :catalog/known-gaps names what it did NOT take (EU regulation full text, UK statutory instruments and devolved legislation, US congresses before the 119th and the US Code, JP case law and in-text citation edges). Adding a jurisdiction is one row in bin/build-corpus.cljk :datasets plus one DataLad dataset."
+    }
+  }
+] as const;
+
+export const CANONICAL_EDN_FORMS = [
+  {
+    "$edn": "map",
+    "entries": [
+      [
+        {
+          "$edn": "kw",
+          "ns": "maturity",
+          "name": "as-of"
+        },
+        "2026-08-04"
+      ],
+      [
+        {
+          "$edn": "kw",
+          "ns": "maturity",
+          "name": "level"
+        },
+        {
+          "$edn": "kw",
+          "name": "r3-full-text-corpus-and-dependency-graph"
+        }
+      ],
+      [
+        {
+          "$edn": "kw",
+          "ns": "maturity",
+          "name": "criteria"
+        },
+        {
+          "$edn": "vec",
+          "items": [
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "semantic-schema"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "schema/legislation.edn"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "provenance-per-row"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  {
+                    "$edn": "vec",
+                    "items": [
+                      {
+                        "$edn": "kw",
+                        "ns": "legal-source",
+                        "name": "provenance-doc"
+                      },
+                      {
+                        "$edn": "kw",
+                        "ns": "legal-source",
+                        "name": "url-provenance"
+                      },
+                      {
+                        "$edn": "kw",
+                        "ns": "legal-source",
+                        "name": "license-provenance"
+                      }
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "license-grading-complete"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "data/quality-report.edn :quality/tier-unspecified = 0; every :general-legal-knowledge-graded row carries :legal-source/license-basis (bin/verify-seed-provenance.cljk enforces this pairing)"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "datascript-query-verification"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "queries/examples.edn (11 queries) を Datascript db-with で実行"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "kotoba-eavt-export"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "data/world-legislation.kotoba.edn"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "consumer-contracts"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "connections/actors.edn"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "read-only-consumer-adapter"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "adapters/read_only.cljk + connections/actors.edn. test/query_contract.cljk previously only exercised the HAPPY path (a well-formed consumer, a published query-id); as of 2026-07-10 it also asserts the two rejection paths that make this a real contract boundary: require-provenance! throws on a consumer missing/emptying :consumer/required-provenance, and query throws on an unpublished query-id rather than silently returning nil."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "coverage-quality-gate"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "data/quality-report.edn + test/query_contract.cljk"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "seed-provenance-verification"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "bin/verify-seed-provenance.cljk — every legal-source row checked against an allow-listed monorepo doc, the prohibited-vendor list, and (for :general-legal-knowledge rows) a mandatory :license-basis"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "ci-contract-validation"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "GitHub Actions: seed-provenance verification → CI-lock verification → deterministic build (against locked ooyake checkout) → generated diff gate → Datascript contract test → coverage-registry consistency test"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "legislature-court-reference-coverage"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "186 legislatures + 144 courts + 198 jurisdictions, mechanically parsed from etzhayyim/com-etzhayyim-ooyake's world-legislatures.edn / world-courts.edn / world-countries.edn+seed.edn+g20.edn (bin/build.cljk) at a locked revision (sources.lock.edn) -- no hand-typed per-country rows"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "hanrei-international-courts-coverage"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "all 8 of hanrei's named international courts (ICJ/ICC/ECHR/CJEU/IACHR/ACHPR/ITLOS/WTO AB) present as :legal-source rows tagged :legal-source/hanrei-court-code"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "coverage-registry-consistency"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "test/coverage_registry_contract.cljk — coverage/registry.edn (README: hand-maintained overview, NOT part of the bin/build.cljk pipeline) has no other check that its jurisdiction codes and :coverage/wave-1-sources ids stay consistent with data/seed/legal-sources.edn. Adapted (2026-07-10) to compare against legal-sources' own :legal-source/jurisdiction set directly, since data/seed/jurisdictions.edn was retired in favor of the mechanically-derived legislature-court-reference-coverage above; verified 21/21 legal-source jurisdictions match and all wave-1-sources ids resolve, CI-pinned via .github/workflows/contract.yml"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "raw-source-integrity"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "Was :not-applicable through 2026-07-10 because no upstream DataLad raw dataset existed for world legislation TEXT. Four now do (ADR-2608041800): etzhayyim/{jp.go.e-gov.elaws, eu.europa.eur-lex, uk.gov.legislation, gov.govinfo.bulkdata}. Each preserves upstream bytes VERBATIM (no normalisation, no re-serialisation) and publishes raw/source-catalog.edn with a sha256 per file, so a consumer can verify custody without trusting the fetcher. Pinned by revision in sources.lock.edn and checked out at those revisions in CI. NOTE the boundary: this criterion is now met for the four ingested sources; the other 31 legal-source rows remain :status/cataloged and have no raw dataset."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "locked-source-revisions"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "sources.lock.edn pins etzhayyim/com-etzhayyim-ooyake; .github/workflows/contract.yml checks it out at that revision; bin/verify-ci-lock.cljk asserts the two agree"
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "automated-upstream-drift-report"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "not-applicable"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "no live upstream URL to poll for the legal-source class -- it is sourced from static in-repo docs, not a live feed. ooyake's own registries could in principle drift; revisit if that becomes a recurring reconciliation need."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "lock-pin-freshness-report"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "bin/check-lock-freshness.cljk -- GitHub compare API check of each sources.lock.edn pin against its repository's current default branch (the superproject's own 'pin鮮度' convention, applied to this repo's ooyake pin). Informational only: always exits 0, never auto-relocks -- re-locking (re-run bin/build.cljk against a new revision + re-verify + re-commit generated data) stays a separate, deliberate step. Wired into .github/workflows/contract.yml as a non-blocking step. HONEST current finding (2026-07-10): etzhayyim/com-etzhayyim-ooyake's pinned revision (c35c46a) is still 1 commit behind that repo's main as of this iteration -- the lock is stale; re-locking is not done by this repo's automation. The interpretation logic (ahead-count -> stale?) was refactored into a pure `interpret-compare` fn and is now self-tested with synthetic inputs on every invocation -- no network/GITHUB_TOKEN dependency for the test itself, so it cannot flake or hit API rate limits (the live GitHub compare call remains best-effort/non-blocking as before)."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "full-text-corpus"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "ADR-2608041800. 95,194 law entities across 4 jurisdictions, 31,970 of them addressing preserved full text totalling 3,425,189,407 bytes, in 4 revision-locked DataLad datasets. Complete-as-a-class per source: 9,523 of the 9,536 laws e-Gov lists (JP -- the other 13 return HTTP 404 code 404004 from e-Gov itself and are enumerated by id in that dataset's :catalog/known-gaps), ALL 3,267 UK Public General Acts 1801-2026, ALL 1,114 EU directives in force, 18,066 of 18,154 measures + public laws of the 119th Congress (US). Verified by test/corpus_contract.cljk. Reversal of the previous :explicitly-out-of-scope status; the ADR states why."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "fetched-bodies-are-validated"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "Added after the first JP corpus shipped 8,548 identical HTML 404 pages that laws.e-gov.go.jp served with HTTP 200 -- accepted because the fetcher checked only resp.ok. Nothing downstream caught it: the file count, the failure log (empty), the index row count and every quality threshold all looked correct. It surfaced only because git-annex deduplicated 9,537 files into 989 keys. Fetchers now pass a :validate predicate into lib/fetch-buffer (a failing 2xx body is retried on the same backoff as a 5xx) AND re-validate files already on disk before skipping them, without which a resumed run preserves the saved error pages forever. Re-fetched corpus: 9,523 texts, all sha256 distinct, 1,229,999,063 bytes -- 2.4x the bogus one. The same duplicate-ratio check was run against the other three sources and found no contamination (EU 1,114 / UK 3,267 / US 20,852 bill versions, all distinct). General rule this encodes: a status code is not evidence about a body, and a matching row count is not evidence of health -- check the duplicate ratio of the content."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "no-text-stored-in-this-repo"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "data/quality-report.edn :quality/text-bytes-held-here is gated at a maximum of 0 and asserted by test/query_contract.cljk. This is the surviving half of the old ':quality/ingested-full-text pinned to 0' invariant: that single number conflated 'this repo holds no text' (still true, still enforced) with 'no text has been ingested anywhere' (false since 2026-08-04). Keeping one number would have required lying about one of the two."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "dependency-graph"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "646,468 law-to-law edges across 13 relation kinds (amends / repeals / implicitly-repeals / based-on / completes / corrects / codified-as / cites / became-law / identical-measure / companion-measure / procedurally-related / related-measure). Every edge derives from structured upstream metadata, never from natural-language inference over the text. queries/examples.edn publishes :what-amends, :what-repeals, :legal-basis-closure (recursive), :dangling-edges. test/corpus_contract.cljk asserts edge DIRECTION, not just count: the Constitution of Japan has never been amended, so a non-empty :what-amends result on it means a from/to inversion -- a bug row counts cannot see."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "dangling-edges-disclosed"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  ":law.rel/resolved? is stored per edge; 370,551 of 646,468 edges resolve and the remaining 275,917 point outside this projection (mostly EU amending acts long since absorbed). They are kept, not dropped: an edge recording that something was repealed is the useful case. queries/examples.edn :dangling-edges makes the set enumerable rather than leaving the graph to look complete."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "corpus-catalog-join"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "bin/build-corpus.cljk rewrites each dataset's :law/source-id to the CATALOG's id at the boundary, so :law/source-id joins :legal-source/id. Without it, 'under what licence may I use this text?' (queries/examples.edn :corpus-source-license) silently returns nothing -- test/corpus_contract.cljk asserts the join resolves to :tier/a for a known law."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "ci-verifies-the-committed-projection"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "CI is the murakumo mac-mini fleet, not GitHub Actions (owner instruction 2026-08-05; workspace decision ADR-2607300900). Gate scripts/fleet-ci/gates/legislation-corpus-check.cljs, registered in scripts/fleet-ci/gates.edn with :cd true, runs on every tip change and asserts: every declared shard's sha256 AND byte count AND entity count against data/corpus/manifest.edn; the quality-report floors and :quality/text-bytes-held-here = 0; manifest totals vs quality-report totals; on the JP shard, :law/key and :law.rel/id uniqueness, text-address shape, exactly 13 laws without text, and edge DIRECTION (an incoming amends edge on the Constitution of Japan means from/to was swapped); the corpus->catalog licence join; and schema declaration of the corpus attributes. Verified to FAIL correctly: a single-character edit to a UK shard produced exit 1 with a sha256 mismatch, and the clean tree exits 0 (2026-08-05)."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "ci-detects-a-tampered-shard"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "met"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "The sha256 check closes what the GitHub Actions design structurally could not. Actions only ever read values that were already committed; nothing regenerated the files, so `git diff --exit-code -- data` stayed silent and a hand-edited shard that remained internally consistent would have passed. This was recorded as :ci-rebuilds-corpus :known-gap on 2026-08-04-05 and is now closed by a different mechanism than the one proposed then."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "ci-rederives-corpus"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "known-gap"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "Nothing RE-DERIVES data/corpus/** from the locked source datasets in CI; that needs their index/ trees on a fleet node. The sha256 gate makes tampering detectable but does not make the derivation reproducible. Also not done: the EU/UK/US shards are verified by sha256 and entity count only, not parsed for semantics (646,468 edges take minutes to read with edamame). The Datascript assertions do not run on the fleet gate either, but NOT for the reason first recorded here: that said the nodes have no outbound HTTPS, which was one 2026-07-26 measurement of one node (zebulun) inherited from fleet-ci README. Measured directly on 2026-08-05, all ten reachable nodes return 200 from repo1.maven.org, so a maven dep would resolve. They stay in the local contract (clojure -M test/query_contract.cljk) because the sha256/count/edge-direction checks need no Datalog engine and run faster, not because the fleet cannot host them."
+                ]
+              ]
+            },
+            {
+              "$edn": "map",
+              "entries": [
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "criterion"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "corpus-coverage-is-four-jurisdictions"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "status"
+                  },
+                  {
+                    "$edn": "kw",
+                    "name": "known-gap"
+                  }
+                ],
+                [
+                  {
+                    "$edn": "kw",
+                    "name": "evidence"
+                  },
+                  "The corpus covers JPN, EU, GBR, USA. The catalog knows 198 jurisdictions and 186 legislatures. Naming this a gap rather than a level: coverage is not 'the world', and every source's own raw/source-catalog.edn :catalog/known-gaps names what it did NOT take (EU regulation full text, UK statutory instruments and devolved legislation, US congresses before the 119th and the US Code, JP case law and in-text citation edges). Adding a jurisdiction is one row in bin/build-corpus.cljk :datasets plus one DataLad dataset."
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    ]
+  }
+] as const;
