@@ -5,7 +5,7 @@
 export const SOURCE_METADATA = {
   "repoId": "cloud-itonami/app-itonami-global-legislation-datoms",
   "relativePath": "coverage/iso3166-family-roster.edn",
-  "sourceSha256": "87d65ca063e5b7d805ae56a90556f9d32d714c7c3076de7ba4efab47e773a1ef",
+  "sourceSha256": "9b7611c48d9a53d82adbdb00d822e8ffbb3680eedfe3bc9616b91a94c63d4fd4",
   "artifactKind": "data-record",
   "schemaKind": "record-map",
   "formCount": 1,
