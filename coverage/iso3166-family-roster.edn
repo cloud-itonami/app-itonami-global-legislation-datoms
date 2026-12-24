@@ -1,8 +1,8 @@
 ;; AWAI-3822: one row per listed public family member.
 ;; Codes only (2- and 3-character): no ISO country names are held.
 ;; Reruns produce a new dated receipt + new roster version, never an
-;; in-place silent update. D6 (vocabulary home) still open: this file
-;; lives next to the verifier (coverage/) until D6 lands.
+;; in-place silent update. This file stays next to the verifier: it is a
+;; match table, not vocabulary (AWAI-3832, 2026-12-25).
 {:roster/receipt "coverage/iso3166-family-receipt-20261121.edn"
  :roster/as-of "2026-11-21"
  :roster/remainder-policy "explicit :no-counterpart rows with :reason; an explicitly empty remainder section is a pass"
