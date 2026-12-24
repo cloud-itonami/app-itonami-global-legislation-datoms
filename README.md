@@ -157,7 +157,7 @@ nbb bin/verify-iso3166-family-roster.cljk /tmp/xy  # temp copy の tree に対�
 
 出典と取得日: family の一覧は上の query の GitHub REST API listing（取得日 2026-11-21T22:58:17Z、UTC。`--limit 1000` の 2 回の take は family を一軒も含まなかったため置き換え。receipt の `:receipt/take-note` に記録）。catalog 件数は `data/datascript-tx.edn` の再計算（sha256 も receipt に記録）。ISO の国名は ISO の著作物なので表に持ちません。持つのは 2 文字・3 文字の code（`USA`、`JPN`、`EU`、`UN` など）だけで、名前が必要な場合は UN M49 の名前を使い出典を書きます（この表では名前を使わないので M49 の取得はしていません）。`cloud-itonami-iso3166-usa-epa` のような agency/topic 付き sub-repo は base 国の jurisdiction に対応付け、`:scope :sub-repo` と明記します（sub-repo 自体が jurisdiction だという主張ではありません）。
 
-D6（語彙の置き場所、AWAI-3618 backlog）はまだ open なので、roster と receipt は verifier の隣（`coverage/`）に置きます。D6 が決まるまでの既定配置です。
+roster と receipt は、これからも verifier の隣（`coverage/`）に置きます（2026-12-25 決定、AWAI-3832）。語彙の置き場（D6: `kotoba-lang/kotoba-lang` の `lang/compat/kotoba/`）へは移しません。roster は用語の定義ではなく、repo と catalog の entry を突き合わせた日付つきの表で、検査が catalog と一緒に読むためです。判断の記録は `awai-3832.iso3166-roster-home`（`design-default@2026-12-18.2`、残す 133 点、移す 64 点）。
 
 License: この repo で作った部分（`bin/verify-iso3166-family-roster.cljk`、`coverage/iso3166-family-roster.edn`、`coverage/iso3166-family-receipt-*.edn`、この節）の license は権利者の決定待ちです。LICENSE ファイルは足しません。`data/` は各出典の条件のままです。
 
