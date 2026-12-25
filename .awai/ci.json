@@ -7,7 +7,8 @@
       "memoryMiB": 4096,
       "install": [
         "d=.awai-ci/kotoba; git init -q $d && git -C $d remote add origin https://github.com/kotoba-lang/kotoba.git && git -C $d sparse-checkout set --no-cone '/lib/kotoba.text/src/' '/lib/kotoba.datalog/src/' '/lib/kotoba.test/src/' '/lib/kotoba.coll/src/' '/lib/kotoba.datomSource/src/' '/lib/kotoba.spec/src/' && git -C $d fetch -q --depth 1 --filter=blob:none origin 4bf68e1a1b205674c70f386d59e430801fae3572 && git -C $d checkout -q FETCH_HEAD",
-        "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/check-lock-freshness.cljk"
+        "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/check-lock-freshness.cljk",
+        "npm install --prefix .awai-ci/nbb --ignore-scripts --no-fund --no-audit nbb@1.3.204 && mkdir -p node_modules/.bin && printf '#!/bin/sh\\nexec /w/.awai-ci/nbb/node_modules/.bin/nbb --config /dev/null --classpath .:adapters \"$@\"\\n' > node_modules/.bin/nbb && chmod +x node_modules/.bin/nbb"
       ],
       "steps": [
         {
