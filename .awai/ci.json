@@ -1,22 +1,52 @@
 {
   "schema": "awai-repo-ci.v1",
-  "image": "awai-ci-node24:20261216",
+  "image": "awai-ci-clj24:20261217",
   "jobs": [
     {
-      "id": "parity",
+      "id": "contract",
+      "memoryMiB": 4096,
+      "install": [
+        "d=.awai-ci/kotoba; git init -q $d && git -C $d remote add origin https://github.com/kotoba-lang/kotoba.git && git -C $d sparse-checkout set --no-cone '/lib/kotoba.text/src/' '/lib/kotoba.datalog/src/' '/lib/kotoba.test/src/' '/lib/kotoba.coll/src/' '/lib/kotoba.datomSource/src/' '/lib/kotoba.spec/src/' && git -C $d fetch -q --depth 1 --filter=blob:none origin 4bf68e1a1b205674c70f386d59e430801fae3572 && git -C $d checkout -q FETCH_HEAD",
+        "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/check-lock-freshness.cljk",
+        "npm install --prefix .awai-ci/nbb --ignore-scripts --no-fund --no-audit nbb@1.3.204 && mkdir -p node_modules/.bin && printf '#!/bin/sh\\nexec /w/.awai-ci/nbb/node_modules/.bin/nbb --config /dev/null --classpath .:adapters \"$@\"\\n' > node_modules/.bin/nbb && chmod +x node_modules/.bin/nbb"
+      ],
+      "steps": [
+        {
+          "id": "seed-provenance-and-lock",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/verify-seed-provenance.cljk; k bin/verify-ci-lock.cljk"
+        },
+        {
+          "id": "quality-report",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/build-quality-report.cljk; git diff --exit-code -- data"
+        },
+        {
+          "id": "criminal-liability",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k test/criminal_liability_contract.cljk"
+        },
+        {
+          "id": "query-contract",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k test/query_contract.cljk; k test/corpus_contract.cljk"
+        },
+        {
+          "id": "coverage-registry",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k test/coverage_registry_contract.cljk"
+        }
+      ]
+    },
+    {
+      "id": "osdk-parity",
+      "memoryMiB": 2048,
       "install": [
         "pnpm install --frozen-lockfile"
       ],
       "steps": [
         {
-          "id": "edn-osdk-mts-lossless-parity",
-          "run": "pnpm osdk:parity",
-          "timeoutSec": 900
+          "id": "parity",
+          "run": "pnpm osdk:parity"
         },
         {
-          "id": "compile-ontology-with-osdk-maker",
-          "run": "pnpm osdk:compile",
-          "timeoutSec": 900
+          "id": "compile",
+          "run": "pnpm osdk:compile"
         }
       ]
     }
